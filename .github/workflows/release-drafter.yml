@@ -1,0 +1,42 @@
+name: Release Drafter
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency: release-drafter
+
+jobs:
+  update_release_draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+
+      - name: Update release draft
+        id: draft
+        uses: release-drafter/release-drafter@v7.3.0
+
+      - name: Package and upload the plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.draft.outputs.tag_name }}
+        run: |
+          npm pkg set version="${TAG#v}"
+          node scripts/archive.mjs
+          # Keep one asset even if a new PR changes the proposed version.
+          mv "releases/design-tokens-plugin-$TAG.zip" releases/design-tokens-plugin.zip
+          gh release upload "$TAG" releases/design-tokens-plugin.zip --clobber
