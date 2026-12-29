@@ -41,6 +41,16 @@ yarn dev
 yarn build
 ```
 
+### Package the Figma plugin
+
+```sh
+yarn archive
+```
+
+This runs the production build and creates `releases/design-tokens-plugin-v<version>.zip`
+using the version from `package.json`. Running it again replaces the ZIP for that version.
+Extract the archive and import `manifest.json` from the `design-tokens-plugin-v<version>` folder in Figma.
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
