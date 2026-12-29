@@ -51,6 +51,26 @@ This runs the production build and creates `releases/design-tokens-plugin-v<vers
 using the version from `package.json`. Running it again replaces the ZIP for that version.
 Extract the archive and import `manifest.json` from the `design-tokens-plugin-v<version>` folder in Figma.
 
+### GitHub releases
+
+Each push to `main` builds the plugin and updates a GitHub release draft.
+Release Drafter groups merged pull requests by label and selects the highest
+version bump since the last published release.
+
+| Pull request labels | Version bump |
+| --- | --- |
+| `breaking-change`, `major` | Major |
+| `feature`, `new-feature`, `minor` | Minor |
+| Any other labels or none | Patch |
+
+After changing labels, run **Actions → Release Drafter → Run workflow** on
+`main` to refresh the draft. The workflow replaces `design-tokens-plugin.zip`
+with a build containing the versioned folder for the proposed tag, e.g.
+`design-tokens-plugin-v1.2.3`. It changes `package.json` only on the runner.
+
+Once the workflow succeeds, review the draft and ZIP in **Releases** and
+select **Publish release**.
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
