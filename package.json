@@ -14,7 +14,18 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,tsx,vue}": [
+      "oxlint --fix",
+      "eslint --fix --cache",
+      "prettier --write"
+    ],
+    "*.{json,scss,css,html,md,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "pinia": "^4.1.0",
@@ -22,6 +33,8 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@figma/eslint-plugin-figma-plugins": "^1.0.0",
     "@figma/plugin-typings": "^1.143.0",
     "@release-it/conventional-changelog": "^12.0.2",
@@ -37,7 +50,9 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-oxlint": "~1.97.0",
     "eslint-plugin-vue": "~10.13.0",
+    "husky": "^9.1.7",
     "jiti": "^2.7.0",
+    "lint-staged": "^17.7.1",
     "npm-run-all2": "^9.1.0",
     "oxlint": "~1.97.0",
     "prettier": "3.10.2",
