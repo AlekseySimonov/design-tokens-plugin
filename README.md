@@ -1,58 +1,175 @@
 # design-tokens-plugin
 
-This template should help get you started developing with Vue 3 in Vite.
+## Возможности плагина
 
-## Recommended IDE Setup
+**token-generator** — плагин для работы с дизайн-токенами в Figma Design.
+В настоящее время плагин находится на стадии прототипа.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+### Доступные возможности
 
-## Recommended Browser Setup
+- Экспорт стилей текущего файла Figma в формате JSON.
+- Экспорт переменных текущего файла Figma в формате JSON.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Установка плагина в Figma
 
-## Type Support for `.vue` Imports in TS
+Для установки **token-generator** понадобятся [настольное приложение Figma](https://www.figma.com/downloads/)
+для Windows или macOS и файл Figma Design, который вы можете редактировать.
+Готовый плагин устанавливается из ZIP без Node.js, Yarn и сборки проекта.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+### 1. Скачайте архив
 
-## Customize configuration
+Если у вас уже есть ZIP с готовой сборкой, переходите к шагу 2.
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+1. Откройте [релизы проекта на GitHub](https://github.com/AlekseySimonov/design-tokens-plugin/releases).
+2. Найдите релиз с отметкой **Latest**. Если нужна конкретная версия, выберите её по номеру.
+3. Разверните **Assets** под описанием релиза и нажмите **`design-tokens-plugin.zip`**.
+4. Дождитесь окончания загрузки.
 
-## Project Setup
+**Source code (zip)**, **Source code (tar.gz)** и **Code → Download ZIP** содержат
+исходный код. Для установки по этой инструкции нужен готовый архив из **Assets**.
 
-```sh
-yarn
+### 2. Распакуйте архив
+
+Выберите постоянное место для плагина, например папку `Figma Plugins` в «Документах».
+Figma будет загружать файлы из этой папки при запуске плагина.
+
+Откройте папку с номером версии. Например, для версии 1.2.3 её содержимое выглядит так:
+
+```text
+design-tokens-plugin-v1.2.3/
+├── manifest.json
+├── code.js
+└── index.html
 ```
 
-### Compile and Hot-Reload for Development
+Для импорта выберите `manifest.json`. Два других файла должны оставаться рядом с ним.
+После распаковки сам ZIP можно удалить.
+
+### 3. Импортируйте плагин
+
+1. Запустите настольное приложение Figma и войдите в свой аккаунт.
+2. Откройте редактируемый файл **Figma Design** или создайте новый.
+3. В левом верхнем углу откройте главное меню Figma.
+4. Выберите **Plugins → Development → Import plugin from manifest…**.
+5. Перейдите в распакованную папку, выберите `manifest.json` и нажмите **Открыть**.
+
+### 4. Проверьте установку
+
+В том же файле откройте **Plugins → Development → token-generator**.
+Если появилось окно плагина, установка прошла успешно. Для следующих запусков
+выбирайте этот же пункт меню. Повторно импортировать файл не нужно.
+
+### Как обновить плагин
+
+1. Закройте окно плагина. Скачайте и распакуйте новую версию в отдельную папку.
+2. Сохраните копию старой папки на случай отката.
+3. Скопируйте все три файла новой версии **в папку, из которой вы импортировали
+   плагин**, и подтвердите замену. Путь к `manifest.json` должен остаться прежним.
+4. Снова запустите **token-generator**. Для отката замените все три файла
+   сохранёнными копиями.
+
+### Если что-то пошло не так
+
+| Проблема                                        | Что сделать                                                                                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| В меню нет **Development**                      | Откройте файл Figma Design в настольном приложении. Проверьте, что у вас есть права на редактирование.                                          |
+| В архиве папки `src` и `public`                 | Вы скачали исходники. Вернитесь к шагу 1 и выберите `design-tokens-plugin.zip` в **Assets**.                                                    |
+| Окно выбора файла не показывает `manifest.json` | Полностью распакуйте ZIP и откройте вложенную папку с номером версии. Если система скрывает расширения, файл может отображаться как `manifest`. |
+| Figma не находит `code.js` или `index.html`     | Извлеките все три файла из одной сборки в папку с импортированным `manifest.json`. Если папку переместили, верните её на прежнее место.         |
+| После обновления запускается старая версия      | Проверьте, в какую папку скопировали файлы. Figma продолжает использовать путь, указанный при импорте. Закройте плагин и запустите его снова.   |
+
+---
+
+## Разработка
+
+Исходный код интерфейса плагина написан на **Vue 3** с использованием **TypeScript**.
+Точка входа для работы с API Figma находится в [src/plugin/code.ts](src/plugin/code.ts).
+Обе части собираются с помощью Vite.
+
+### Подготовка окружения
+
+Установите Node.js (от 22.18.0 в ветке 22.x или от 24.12.0 и выше) и Yarn Classic (1.x).
+В корне проекта установите зависимости и запустите сервер разработки.
 
 ```sh
+yarn install --frozen-lockfile
 yarn dev
 ```
 
-### Type-Check, Compile and Minify for Production
+Откройте адрес, который Vite выведет в терминале. При изменении компонентов
+страница обновится автоматически. Для отладки используйте Vue.js Devtools для
+[браузеров на Chromium](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
+или [Firefox](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/).
+Для отображения данных Vue в консоли включите пользовательское форматирование объектов
+в инструментах разработчика [Chrome](http://bit.ly/object-formatters)
+или [Firefox](https://fxdx.dev/firefox-custom-object-formatters).
 
-```sh
-yarn build
-```
+### Проверка кода и сборка
 
-### Package the Figma plugin
+| Команда           | Что делает                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `yarn type-check` | Проверяет типы TypeScript, включая компоненты `.vue`, с помощью `vue-tsc`.                    |
+| `yarn lint`       | Запускает Oxlint и ESLint с автоматическим исправлением ошибок. Команда может изменить файлы. |
+| `yarn build`      | Проверяет типы и собирает интерфейс и код плагина в папку `dist/`.                            |
+| `yarn archive`    | Выполняет `yarn build` и упаковывает готовый плагин в ZIP.                                    |
+
+Для проверки работы с API Figma выполните `yarn build` и импортируйте
+`dist/manifest.json` через **Plugins → Development → Import plugin from manifest…**.
+После изменений повторите сборку и перезапустите плагин.
+
+Настройки сборки интерфейса находятся в [vite.config.ts](vite.config.ts),
+а настройки сборки кода плагина — в [vite.plugin.config.ts](vite.plugin.config.ts).
+Описание параметров доступно в [документации Vite](https://vite.dev/config/).
+
+### Создание архива
 
 ```sh
 yarn archive
 ```
 
-This runs the production build and creates `releases/design-tokens-plugin-v<version>.zip`
-using the version from `package.json`. Running it again replaces the ZIP for that version.
-Extract the archive and import `manifest.json` from the `design-tokens-plugin-v<version>` folder in Figma.
+Команда создаёт файл `releases/design-tokens-plugin-v<версия>.zip`.
+Номер версии берётся из `package.json`. Повторный запуск заменяет архив той же версии.
+Для установки распакуйте ZIP и импортируйте `manifest.json` из папки
+`design-tokens-plugin-v<версия>`.
 
-### Lint with [ESLint](https://eslint.org/)
+### Непрерывная интеграция (CI) и выпуск версий
 
-```sh
-yarn lint
-```
+При каждом пуше в `main` GitHub Actions запускает процесс
+[Release Drafter](.github/workflows/release-drafter.yml).
+Его также можно запустить вручную через **Actions → Release Drafter → Run workflow**.
+Выберите ветку `main` — для других веток задание пропускается.
+
+1. На Ubuntu с Node.js 24 устанавливаются зависимости командой `yarn install --frozen-lockfile`.
+2. Команда `yarn build` проверяет типы и собирает плагин. Если сборка завершится
+   с ошибкой, процесс остановится до обновления черновика.
+3. Release Drafter обновляет черновик релиза и группирует изменения по меткам
+   объединённых запросов на слияние (PR).
+4. GitHub Actions записывает предложенную версию в `package.json` только в рабочей
+   копии на сервере сборки. Скрипт [archive.mjs](scripts/archive.mjs) создаёт ZIP
+   с папкой версии, например `design-tokens-plugin-v1.2.3`.
+5. GitHub Actions прикрепляет к черновику файл `design-tokens-plugin.zip`,
+   заменяя предыдущий архив.
+
+При открытии PR этот процесс не запускается. Отдельных шагов для запуска линтеров
+и тестов в нём нет.
+
+#### Как выбирается версия
+
+[Правила Release Drafter](.github/release-drafter.yml) учитывают метки всех PR,
+объединённых с момента последнего релиза. Если подходят несколько правил,
+приоритет имеет самое крупное изменение версии.
+
+| Метки PR                          | Что увеличивается             | Пример для версии 1.2.3 |
+| --------------------------------- | ----------------------------- | ----------------------- |
+| `breaking-change`, `major`        | Основная версия (major)       | 2.0.0                   |
+| `feature`, `new-feature`, `minor` | Дополнительная версия (minor) | 1.3.0                   |
+| Другие метки или их отсутствие    | Номер исправления (patch)     | 1.2.4                   |
+
+Если вы изменили метки после слияния PR, запустите **Release Drafter** вручную
+для `main`, чтобы обновить черновик и архив.
+
+#### Публикация релиза
+
+После успешной сборки откройте **Releases** на GitHub. Проверьте номер версии,
+список изменений и прикреплённый ZIP в черновике. Для публикации нажмите
+**Publish release**.
